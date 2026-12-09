@@ -40,11 +40,13 @@
 
    - For each fix, merge the PR's when clean
 
-     Note the commit hash of the merge commit in a scratchpad:
+     Note the commit hash of the merge commit in a scratchpad 
+     (new: the build-release-revisions skill in the SECURITY repo can usually figure this out)
 
      CVE-XXXX-yyyy-foo-bar
          trunk: ab135...
-         2.4.x: 
+         2.4.x: ...
+         PR: 
 
    - For each fix, apply the change to 2.4.x 
 
@@ -62,7 +64,8 @@
 
 4. Make sure the test suite(s) still passes (or wait/watch CI runs)
 
-4. `make update-changes` on a temp branch and add/commit/merge
+4. `make update-changes` and commit/push (fine to do this on 2.4.x directly)
+
 
 ## Procedure
 
@@ -162,10 +165,13 @@
 
       ```
           tools/update_cvejson_with_revisions.py --dry-run httpd-2.4.NN.txt
+          # Run a series of tools/cveprocess_update.py CVE-xxxx/CVE.json --backport r1xxxx
           tools/update_cvejson_with_revisions.py httpd-2.4.NN.txt
-          # Runs a series of tools/cveprocess_update.py CVE-xxxx/CVE.json --backport r1xxxx
+          # Review
+          svn diff
           svn ci
-          # runs a series of tools/cveprocess_put.py CVE-xxxx/CVE.json
+          # run a series of tools/cveprocess_put.py CVE-xxxx/CVE.json
+          tools/update_cvejson_with_revisions.py  --put httpd-2.4.NN.txt
       ```
 
       Do one last check of `tools/readiness.sh --ready -B`
@@ -234,23 +240,41 @@
 
 8. Process the CVES that were included.
 
-   The released moved the included CVEs into the ../resolved/ directory and you also
-   hopefully have a list of them from the notes taken while backporting.
 
-   1. In <https://cveprocess.apache.org>
+   Use local automation to mark CVE's as ready and to send emails.
 
-     - set CVE to READY on the cveprocess site
+   If you don't `svn up`, the SECURITY/ directory in the PMC still has all the ready
+   items in the release. If youv'e updated, they are in ../resolved/ and you'll
+   have to run from there.
 
-       This can be automated with cveprocess_update -r but make sure to not remove
-       the "released in 2.4.68" timeline which is not present locally
+   From the pmc/resolved/ directory above SECURITY/, use local automation to mark the
+   CVES as ready in <https://cveprocess.apache.org> and send mails.
 
-     - save the CVE entry
+   ```
+   ../SECURITY/tools/cveprocess_set_ready.py -v 2.4.72
+   ../SECURITY/tools/email_combined_cves.py -v 2.4.72
+   # runt he curl commands just like r6 in the release process
+   ```
 
-     - Use the 'OSS/ASF Emails' tab for the emails you should send to oss-security
-       and to Apache lists.
+   The old process that generates two emails per CVE:
 
-     - ASF Security will be notified and will submit to the CVE
-       project and then set state to 'PUBLIC'.
+       The released moved the included CVEs into the ../resolved/ directory and you also
+       hopefully have a list of them from the notes taken while backporting.
+
+       1. In <https://cveprocess.apache.org>
+
+         - set CVE to READY on the cveprocess site
+
+           This can be automated with cveprocess_update -r but make sure to not remove
+           the "released in 2.4.68" timeline which is not present locally
+
+         - save the CVE entry
+
+         - Use the 'OSS/ASF Emails' tab for the emails you should send to oss-security
+           and to Apache lists.
+
+         - ASF Security will be notified and will submit to the CVE
+           project and then set state to 'PUBLIC'.
 
 9. Clean up prior release artifacts
 
