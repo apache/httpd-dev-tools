@@ -276,12 +276,6 @@
          - ASF Security will be notified and will submit to the CVE
            project and then set state to 'PUBLIC'.
 
-9. Clean up prior release artifacts
-
-   This has not needed action in recent releases
-
-   Check https://dist.apache.org/repos/dist/release/httpd (incl CHANGES_2.4.xx)
-
 10. Review the CHANGES and https://httpd.apache.org/security/vulnerabilities_24.html 
 
      ... For style and tweak as needed. git@github.com:/apache/httpd-site has
